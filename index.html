@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prime Coin Toss</title>
+  <style>
+    body {
+      margin:0;
+      font-family: Arial, sans-serif;
+      background: #0b0d27;
+      color: #fff;
+      text-align: center;
+    }
+    .container {
+      padding: 30px;
+    }
+    .card {
+      background: rgba(255,255,255,0.05);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      display: inline-block;
+      min-width: 280px;
+    }
+    h2 {
+      margin: 0 0 10px;
+    }
+    .coin {
+      margin: 20px auto;
+      width: 120px;
+      height: 120px;
+      background: gold;
+      border-radius: 50%;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(45deg,#ff007a,#ff5e00);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    /* Overlay / Modal */
+    .overlay {
+      display:none;
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.7);
+      justify-content:center;
+      align-items:center;
+      z-index:1000;
+    }
+    .modal {
+      background: #1b1d3a;
+      padding: 20px;
+      border-radius: 16px;
+      width: 80%;
+      max-width: 350px;
+      text-align: center;
+    }
+    .channel-btn {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin:6px 0;
+      padding:8px 12px;
+      background:rgba(255,255,255,0.05);
+      border-radius:10px;
+    }
+    .inputBox {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h2>Prime Coin Toss</h2>
+      <p>Current Balance: <span id="balance">₹100</span></p>
+      <div class="coin"></div>
+      <div>
+        <button onclick="play('Heads')">Heads</button>
+        <button onclick="play('Tails')">Tails</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div id="winModal" class="overlay">
+    <div class="modal">
+      <h3>🎉 Congratulations!</h3>
+      <p>You Won: <span id="wonAmount">₹500</span></p>
+      <button onclick="startWithdraw()">Withdraw</button>
+    </div>
+  </div>
+
+  <!-- CHANNELS MODAL -->
+  <div id="channelsModal" class="overlay">
+    <div class="modal">
+      <h3>Join Telegram Channels</h3>
+      <div id="channelList"></div>
+      <button id="continueBtn" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- UPI MODAL -->
+  <div id="upiModal" class="overlay">
+    <div class="modal">
+      <h3>Withdraw to UPI</h3>
+      <input type="text" id="upiInput" class="inputBox" placeholder="Enter your UPI ID">
+      <button id="upiBtn" disabled>✅ Confirm Withdraw</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div id="successModal" class="overlay">
+    <div class="modal">
+      <h3>✅ Withdrawal Successful!</h3>
+      <p>Please wait 2-4 hours for processing.</p>
+      <button onclick="closeSuccess()">OK</button>
+    </div>
+  </div>
+
+<script>
+let balance = 100;
+const balanceEl = document.getElementById("balance");
+const winModal = document.getElementById("winModal");
+const wonAmountEl = document.getElementById("wonAmount");
+
+function play(choice){
+  let result = Math.random() < 0.5 ? "Heads" : "Tails";
+  if(result === choice){
+    wonAmountEl.textContent = "₹500";
+    winModal.style.display = "flex";
+  } else {
+    alert("You Lost! Try Again.");
+  }
+}
+
+function startWithdraw(){
+  winModal.style.display = "none";
+  openChannels();
+}
+
+// Channels join
+const channels = ["Channel 1","Channel 2","Channel 3","Channel 4","Channel 5"];
+const joined = new Set();
+const channelList = document.getElementById("channelList");
+const continueBtn = document.getElementById("continueBtn");
+
+function openChannels(){
+  channelList.innerHTML="";
+  channels.forEach((ch,i)=>{
+    let div=document.createElement("div");
+    div.className="channel-btn";
+    div.innerHTML=`<span>❤️ Join ${ch}</span> <button onclick="joinChannel(${i})">Join</button>`;
+    channelList.appendChild(div);
+  });
+  joined.clear();
+  continueBtn.disabled=true;
+  document.getElementById("channelsModal").style.display="flex";
+}
+
+function joinChannel(i){
+  joined.add(i);
+  if(joined.size===channels.length){
+    continueBtn.disabled=false;
+  }
+}
+
+continueBtn.onclick=()=>{
+  document.getElementById("channelsModal").style.display="none";
+  openUpi();
+};
+
+// UPI Input
+const upiInput=document.getElementById("upiInput");
+const upiBtn=document.getElementById("upiBtn");
+
+upiInput.addEventListener("input",()=>{
+  if(upiInput.value.trim().length>5){
+    upiBtn.disabled=false;
+  } else {
+    upiBtn.disabled=true;
+  }
+});
+
+function openUpi(){
+  document.getElementById("upiModal").style.display="flex";
+}
+
+upiBtn.onclick=()=>{
+  document.getElementById("upiModal").style.display="none";
+  document.getElementById("successModal").style.display="flex";
+};
+
+function closeSuccess(){
+  document.getElementById("successModal").style.display="none";
+}
+</script>
+</body>
+  </html>
